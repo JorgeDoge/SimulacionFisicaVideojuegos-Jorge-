@@ -134,24 +134,11 @@ public:
 
     void shoot(const physx::PxTransform& pos, ParticleData& data)
     {
-        // Si la velocidad supera el límite, se escalan los datos
-        if (data.speed > MAX_SPEED) scale(data);
-
         // Creamos el proyectil
         Projectile* newProjectile = new Projectile(data);
         m_particles.push_back(newProjectile);
         for (ForceGenerator* force : m_forces)
             m_forceRegistry.add(newProjectile, force);
-    }
-
-    void scale(ParticleData& data)
-    {
-        float realSpeed = data.speed;
-        float simSpeed = 5 + (20 * data.speed / MAX_SPEED);
-
-        data.speed = simSpeed;
-        data.mass = data.mass * pow(realSpeed / simSpeed, 2);
-        data.accel = data.accel * pow(simSpeed / realSpeed, 2);
     }
 
 private:

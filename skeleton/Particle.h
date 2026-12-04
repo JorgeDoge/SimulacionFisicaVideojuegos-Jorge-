@@ -52,7 +52,7 @@ public:
 	float getFriction() const { return frictionCoeff; }
 	float getDrag() const { return dragCoeff; }
 
-private:
+protected:
 	float mass;
 	physx::PxTransform pos;
 	physx::PxTransform lastPos;

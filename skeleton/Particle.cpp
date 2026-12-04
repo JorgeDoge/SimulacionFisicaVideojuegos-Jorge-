@@ -15,6 +15,9 @@ Particle::~Particle()
 
 void Particle::integrate(const double dt)
 {
+	// Si la masa es menor o igual que 0 o infinita (muy grande) 
+	if (mass <= 0.0f || mass > 1000000) return;
+
 	accel = accumForce / mass;
 
 	// Integrador de Euler
