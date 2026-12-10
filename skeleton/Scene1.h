@@ -50,9 +50,6 @@ public:
     }
 
     void update(double dt) override {
-        for (Particle* particle : m_particles)
-            if (particle != nullptr) particle->clearForce();
-
         m_forceRegistry.updateForces(dt);
 
         for (auto it = m_particles.begin(); it != m_particles.end(); )

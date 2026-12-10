@@ -38,6 +38,9 @@ void Particle::integrate(const double dt)
 			hasMoved = true;
 		}
 	}
+
+	// Se limpian las fuerzas
+	clearForce();
 }
 
 void Particle::eulerIntegrate(const double dt)
