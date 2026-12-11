@@ -54,6 +54,7 @@ public:
         m_forceRegistry.add(p3, f3);
         m_forceGenerators.push_back(f3);
         m_particles.push_back(p3);
+        m_forceRegistry.add(p3, gravity);
     }
 
     void update(double dt) override {

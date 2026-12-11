@@ -7,6 +7,7 @@ class ForceGenerator
 {
 public:
 	ForceGenerator(const Vector3D& genForce) : force(genForce), isActive(true) {}
+	virtual ~ForceGenerator() = default;
 	virtual void applyForce(Particle* p, const double dt);
 	virtual void update(const double dt) {};
 

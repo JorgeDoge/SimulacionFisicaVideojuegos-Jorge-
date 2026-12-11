@@ -7,6 +7,6 @@ class AnchoredSpringFG : public SpringForceGenerator
 public:
 	AnchoredSpringFG(double k, double resting, const Vector3& anchorPos);
 
-	~AnchoredSpringFG() override;
+	virtual ~AnchoredSpringFG() override;
 };
 
