@@ -48,7 +48,7 @@ public:
         GravityGenerator* gravity = new GravityGenerator();
         fountain1->addForce(gravity);
         fountain2->addForce(gravity);
-        m_forces.push_back(gravity);
+        m_forceGenerators.push_back(gravity);
     }
 
     void update(double dt) override {
@@ -98,7 +98,7 @@ public:
         }
 
         else if (key == 'g' || key == 'G') {
-            m_forces[0]->setActive(!m_forces[0]->active()); // Activamos/desactivamos gravedad
+            m_forceGenerators[0]->setActive(!m_forceGenerators[0]->active()); // Activamos/desactivamos gravedad
         }
     }
 
@@ -118,12 +118,12 @@ public:
 
         m_particles.clear();
 
-        for (ForceGenerator* force : m_forces)
+        for (ForceGenerator* force : m_forceGenerators)
             if (force != nullptr) {
                 delete force; // Destructor de generadores de fuerzas
             }
 
-        m_forces.clear();
+        m_forceGenerators.clear();
 
         for (ParticleSystem* system : m_particleSystems)
             if (system != nullptr) {
@@ -138,7 +138,7 @@ public:
         // Creamos el proyectil
         Projectile* newProjectile = new Projectile(data);
         m_particles.push_back(newProjectile);
-        for (ForceGenerator* force : m_forces)
+        for (ForceGenerator* force : m_forceGenerators)
             m_forceRegistry.add(newProjectile, force);
     }
 
@@ -151,6 +151,6 @@ private:
     vector<RenderItem*> m_renderItems;
     vector<Particle*> m_particles;
     vector<ParticleSystem*> m_particleSystems;
-    vector<ForceGenerator*> m_forces;
+    vector<ForceGenerator*> m_forceGenerators;
     ParticleForceRegistry m_forceRegistry;
 };

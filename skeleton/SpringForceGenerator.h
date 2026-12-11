@@ -8,6 +8,8 @@ public:
 		: ForceGenerator(Vector3D(0, 0, 0)), k(newK), restingLength(newRestingLength), other(newOther)
 	{}
 
+	virtual ~SpringForceGenerator() = default;
+
 	virtual void applyForce(Particle* particle, double dt) override;
 
 	inline void setK(double newK) { k = newK; }
