@@ -1,12 +1,8 @@
 #pragma once
 
 #include "Scene.h"
-#include "RenderUtils.hpp"
-#include <vector>
 #include "Vector3D.h"
-#include "Particle.h"
 #include "Projectile.h"
-#include "ParticleSystem.h"
 #include "ParticleForceRegistry.h"
 #include "Whirlwind.h"
 
@@ -17,14 +13,14 @@ public:
     void init() override {
         // Ejemplo: Creación de una esfera usando las utilidades de render existentes
         //physx::PxShape* shape = CreateShape(physx::PxSphereGeometry(2.0f));
-        m_transform = physx::PxTransform(0.0f, 0.0f, 0.0f);
+        m_transforms.push_back(new physx::PxTransform(0.0f, 0.0f, 0.0f));
         
         // Gravedad en la tierra
         m_gravity = -9.81f;
 
         // Suelo
         physx::PxShape* floor = CreateShape(physx::PxBoxGeometry(50.0f, 0.1f, 50.0f)); 
-        m_renderItems.push_back(new RenderItem(floor, &m_transform, Vector4(1.0f, 1.0f, 1.0f, 1.0f)));
+        m_renderItems.push_back(new RenderItem(floor, m_transforms[0], Vector4(1.0f, 1.0f, 1.0f, 1.0f)));
 
         // "Diana"
         physx::PxTransform* targetPos = new physx::PxTransform(0.0f, 20.0f, 0.0f);
@@ -40,42 +36,13 @@ public:
         ParticleSystem* rainSystem = new ParticleSystem(targetPos->p, windData, windDist);
         GravityGenerator* gravity = new GravityGenerator();
         rainSystem->addForce(gravity);
-        Whirlwind* hurricane = new Whirlwind(Vector3D(0.0f, 0.0f, 0.0f), 250.0f, 20.0f);
+        Whirlwind* hurricane = new Whirlwind(Vector3D(0.0f, 0.0f, 0.0f), 250.0f, 50.0f);
         rainSystem->addForce(hurricane);
 
         m_particleSystems.push_back(rainSystem);
 
         m_forceGenerators.push_back(gravity);
         m_forceGenerators.push_back(hurricane);
-    }
-
-    void update(double dt) override {
-        m_forceRegistry.updateForces(dt);
-
-        for (auto it = m_particles.begin(); it != m_particles.end(); )
-        {
-            Particle* particle = *it;
-            if (particle != nullptr) {
-                particle->integrate(dt);
-                particle->shortenLifespan(dt);
-
-                if (particle->hasExpired())
-                {
-                    m_forceRegistry.removeParticle(particle);
-                    delete particle;
-                    it = m_particles.erase(it);  
-                }
-
-                else ++it;
-            }
-
-            else ++it;
-        }
-
-        for (ParticleSystem* system : m_particleSystems)
-            if (system != nullptr) {
-                system->update(dt);
-            }
     }
 
     void keyPress(unsigned char key, const physx::PxTransform& camera) override {
@@ -88,37 +55,6 @@ public:
         }
     }
 
-    void cleanup() override {
-        for (RenderItem* item : m_renderItems)
-            if (item != nullptr) {
-                item->release(); // Deregistra y destruye el item
-            }
-
-        m_renderItems.clear();
-
-        for (Particle* particle : m_particles)
-            if (particle != nullptr) {
-                m_forceRegistry.removeParticle(particle);
-                delete particle; // Destructor de la particula
-            }
-
-        m_particles.clear();
-
-        for (ForceGenerator* force : m_forceGenerators)
-            if (force != nullptr) {
-                delete force; // Destructor de generadores de fuerzas
-            }
-
-        m_forceGenerators.clear();
-
-        for (ParticleSystem* system : m_particleSystems)
-            if (system != nullptr) {
-                delete system; // Destructor del sistema
-            }
-
-        m_particleSystems.clear();
-    }
-
     void shoot(const physx::PxTransform& pos, ParticleData& data)
     {
         // Creamos el proyectil
@@ -127,16 +63,4 @@ public:
         for (ForceGenerator* force : m_forceGenerators)
             m_forceRegistry.add(newProjectile, force);
     }
-    
-
-private:
-    vector<physx::PxTransform*> m_transforms;
-    float m_gravity;
-
-    physx::PxTransform m_transform;
-    vector<RenderItem*> m_renderItems;
-    vector<Particle*> m_particles;
-    vector<ParticleSystem*> m_particleSystems;
-    vector<ForceGenerator*> m_forceGenerators;
-    ParticleForceRegistry m_forceRegistry;
 };

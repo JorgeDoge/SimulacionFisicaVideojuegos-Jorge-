@@ -1,6 +1,11 @@
 #include "BuoyancyForceGenerator.h"
 #include "Particle.h"
 
+void BuoyancyForceGenerator::applyForce(Particle* p, const double dt)
+{
+	updateForce(p);
+}
+
 void BuoyancyForceGenerator::updateForce(Particle* p)
 {
 	float h = p->getPos().y;
@@ -14,4 +19,9 @@ void BuoyancyForceGenerator::updateForce(Particle* p)
 	Vector3 force = Vector3(0, liquidDensity * volume * immersed * gravity, 0);
 
 	p->addForce(force);
+}
+
+BuoyancyForceGenerator::~BuoyancyForceGenerator()
+{
+	delete liquidParticle;
 }

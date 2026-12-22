@@ -16,9 +16,6 @@ public:
     explicit Scene2(std::string name) : Scene(std::move(name)) {}
 
     void init() override {
-        // Ejemplo: Creación de una esfera usando las utilidades de render existentes
-        //physx::PxShape* shape = CreateShape(physx::PxSphereGeometry(2.0f));
-        m_transform = physx::PxTransform(0.0f, 0.0f, 0.0f);
         m_bulletSpeed = 10.0f;
 
         // Gravedad en la tierra
@@ -40,35 +37,6 @@ public:
         m_particleSystems.push_back(expSystem);
 
         m_forceGenerators.push_back(new GravityGenerator());
-    }
-
-    void update(double dt) override {
-        m_forceRegistry.updateForces(dt);
-
-        for (auto it = m_particles.begin(); it != m_particles.end(); )
-        {
-            Particle* particle = *it;
-            if (particle != nullptr) {
-                particle->integrate(dt);
-                particle->shortenLifespan(dt);
-
-                if (particle->hasExpired())
-                {
-                    m_forceRegistry.removeParticle(particle);
-                    delete particle;
-                    it = m_particles.erase(it);
-                }
-
-                else ++it;
-            }
-
-            else ++it;
-        }
-
-        for (ParticleSystem* system : m_particleSystems)
-            if (system != nullptr) {
-                system->update(dt);
-            }
     }
 
     void keyPress(unsigned char key, const physx::PxTransform& camera) override {
@@ -103,37 +71,6 @@ public:
         }
     }
 
-    void cleanup() override {
-        for (RenderItem* item : m_renderItems)
-            if (item != nullptr) {
-                item->release(); // Deregistra y destruye el item
-            }
-
-        m_renderItems.clear();
-
-        for (Particle* particle : m_particles)
-            if (particle != nullptr) {
-                m_forceRegistry.removeParticle(particle);
-                delete particle; // Destructor de la particula
-            }
-
-        m_particles.clear();
-
-        for (ForceGenerator* force : m_forceGenerators)
-            if (force != nullptr) {
-                delete force; // Destructor de generadores de fuerzas
-            }
-
-        m_forceGenerators.clear();
-
-        for (ParticleSystem* system : m_particleSystems)
-            if (system != nullptr) {
-                delete system; // Destructor del sistema de partículas
-            }
-
-        m_particleSystems.clear();
-    }
-
     void shoot(const physx::PxTransform& pos, ParticleData& data)
     {
         // Creamos el proyectil
@@ -144,14 +81,5 @@ public:
     }
 
 private:
-    vector<physx::PxTransform*> m_transforms;
     float m_bulletSpeed;
-    float m_gravity;
-
-    physx::PxTransform m_transform;
-    vector<RenderItem*> m_renderItems;
-    vector<Particle*> m_particles;
-    vector<ParticleSystem*> m_particleSystems;
-    vector<ForceGenerator*> m_forceGenerators;
-    ParticleForceRegistry m_forceRegistry;
 };

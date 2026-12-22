@@ -12,6 +12,7 @@
 #include "Explosion.h"
 #include "SpringForceGenerator.h"
 #include "AnchoredSpringFG.h"
+#include "BuoyancyForceGenerator.h"
 
 class Scene4 : public Scene {
 public:
@@ -20,19 +21,19 @@ public:
     void init() override {
         // Ejemplo: Creación de una esfera usando las utilidades de render existentes
         //physx::PxShape* shape = CreateShape(physx::PxSphereGeometry(2.0f));
-        m_transform = physx::PxTransform(0.0f, 0.0f, 0.0f);
+        m_transforms.push_back(new physx::PxTransform(0.0f, 0.0f, 0.0f));
         m_bulletSpeed = 10.0f;
 
         // Gravedad en la tierra
         m_gravity = -9.81f;
 
-        // Suelo
-        physx::PxShape* floor = CreateShape(physx::PxBoxGeometry(50.0f, 0.1f, 50.0f));
-        m_renderItems.push_back(new RenderItem(floor, &m_transform, Vector4(1.0f, 1.0f, 1.0f, 1.0f)));
+        // Agua
+        physx::PxShape* water = CreateShape(physx::PxBoxGeometry(50.0f, 0.1f, 50.0f));
+        m_renderItems.push_back(new RenderItem(water, m_transforms[0], Vector4(0.0f, 0.0f, 1.0f, 1.0f)));
 
         // Springs
-        Particle* p1 = new Particle(ParticleData(2.0f, { 0, 10, 0 }, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
-        Particle* p2 = new Particle(ParticleData(2.0f, { 0, 20, 0 }, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
+        Particle* p1 = new Particle(ParticleData(2.0f, { 0, 70, 0 }, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
+        Particle* p2 = new Particle(ParticleData(2.0f, { 0, 80, 0 }, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
 
         SpringForceGenerator* f1 = new SpringForceGenerator(1.0f, 10.0f, p1);
         SpringForceGenerator* f2 = new SpringForceGenerator(1.0f, 10.0f, p2);
@@ -49,41 +50,32 @@ public:
         m_forceRegistry.add(p2, gravity);
 
         // Anchored spring
-        Particle* p3 = new Particle(ParticleData(2.0f, { -10.0f, 20, 0 }, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
-        AnchoredSpringFG* f3 = new AnchoredSpringFG(1, 10.0f, { 10.0f, 20, 0 });
+        Particle* p3 = new Particle(ParticleData(2.0f, { -10.0f, 120, 0 }, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
+        AnchoredSpringFG* f3 = new AnchoredSpringFG(1, 10.0f, { 10.0f, 120, 0 });
         m_forceRegistry.add(p3, f3);
         m_forceGenerators.push_back(f3);
         m_particles.push_back(p3);
         m_forceRegistry.add(p3, gravity);
+
+        // Floating box
+        physx::PxShape* boxShape = CreateShape(physx::PxBoxGeometry(5.0f, 5.0f, 5.0f));
+        boxPos = new physx::PxTransform(0.0f, 40.0f, 0.0f);
+        m_transforms.push_back(boxPos);
+        box = new RenderItem(boxShape, boxPos, Vector4(1.0f, 1.0f, 0.0f, 1.0f));
+        boxCentre = new Particle(ParticleData(2.0f, boxPos->p, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
+        m_particles.push_back(boxCentre);
+
+        BuoyancyForceGenerator* f4 = new BuoyancyForceGenerator(10.0f, 125.0f, 0.032f,
+            new Particle(ParticleData(2.0f, Vector3D(m_transforms[0]->p), { 0, 0, 0 }, 0.0f, { 0, 0, 0 })));
+        m_forceGenerators.push_back(f4);
+        m_forceRegistry.add(boxCentre, f4);
+        m_forceRegistry.add(boxCentre, gravity);
     }
 
     void update(double dt) override {
-        m_forceRegistry.updateForces(dt);
+        Scene::update(dt);
 
-        for (auto it = m_particles.begin(); it != m_particles.end(); )
-        {
-            Particle* particle = *it;
-            if (particle != nullptr) {
-                particle->integrate(dt);
-                particle->shortenLifespan(dt);
-
-                if (particle->hasExpired())
-                {
-                    m_forceRegistry.removeParticle(particle);
-                    delete particle;
-                    it = m_particles.erase(it);
-                }
-
-                else ++it;
-            }
-
-            else ++it;
-        }
-
-        for (ParticleSystem* system : m_particleSystems)
-            if (system != nullptr) {
-                system->update(dt);
-            }
+        boxPos->p = boxCentre->getPos();
     }
 
     void keyPress(unsigned char key, const physx::PxTransform& camera) override {
@@ -108,37 +100,6 @@ public:
         }
     }
 
-    void cleanup() override {
-        for (RenderItem* item : m_renderItems)
-            if (item != nullptr) {
-                item->release(); // Deregistra y destruye el item
-            }
-
-        m_renderItems.clear();
-
-        for (Particle* particle : m_particles)
-            if (particle != nullptr) {
-                m_forceRegistry.removeParticle(particle);
-                delete particle; // Destructor de la particula
-            }
-
-        m_particles.clear();
-
-        for (ForceGenerator* force : m_forceGenerators)
-            if (force != nullptr) {
-                delete force; // Destructor de generadores de fuerzas
-            }
-
-        m_forceGenerators.clear();
-
-        for (ParticleSystem* system : m_particleSystems)
-            if (system != nullptr) {
-                delete system; // Destructor del sistema
-            }
-
-        m_particleSystems.clear();
-    }
-
     void shoot(const physx::PxTransform& pos, ParticleData& data)
     {
         // Creamos el proyectil
@@ -149,14 +110,8 @@ public:
     }
 
 private:
-    vector<physx::PxTransform*> m_transforms;
     float m_bulletSpeed;
-    float m_gravity;
-
-    physx::PxTransform m_transform;
-    vector<RenderItem*> m_renderItems;
-    vector<Particle*> m_particles;
-    vector<ParticleSystem*> m_particleSystems;
-    vector<ForceGenerator*> m_forceGenerators;
-    ParticleForceRegistry m_forceRegistry;
+    RenderItem* box;
+    physx::PxTransform* boxPos;
+    Particle* boxCentre;
 };
