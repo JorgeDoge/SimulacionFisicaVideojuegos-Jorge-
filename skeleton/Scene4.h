@@ -65,7 +65,7 @@ public:
         boxCentre = new Particle(ParticleData(2.0f, boxPos->p, { 0, 0, 0 }, 0.0f, { 0, 0, 0 }));
         m_particles.push_back(boxCentre);
 
-        BuoyancyForceGenerator* f4 = new BuoyancyForceGenerator(10.0f, 125.0f, 0.032f,
+        BuoyancyForceGenerator* f4 = new BuoyancyForceGenerator(10.0f, 125.0f, 0.032f, 0.5f,
             new Particle(ParticleData(2.0f, Vector3D(m_transforms[0]->p), { 0, 0, 0 }, 0.0f, { 0, 0, 0 })));
         m_forceGenerators.push_back(f4);
         m_forceRegistry.add(boxCentre, f4);

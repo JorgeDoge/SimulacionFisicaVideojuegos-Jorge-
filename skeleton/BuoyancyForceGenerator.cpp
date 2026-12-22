@@ -8,17 +8,25 @@ void BuoyancyForceGenerator::applyForce(Particle* p, const double dt)
 
 void BuoyancyForceGenerator::updateForce(Particle* p)
 {
-	float h = p->getPos().y;
-	float h0 = liquidParticle->getPos().y;
+	const float h = p->getPos().y;
+	const float h0 = liquidParticle->getPos().y;
 	float immersed = 0.0f;
 
 	if (h - h0 > height * 0.5) immersed = 0.0f;
 	else if (h0 - h > height * 0.5) immersed = 1.0f;
 	else immersed = (h0 - h) / height + 0.5;
 
-	Vector3 force = Vector3(0, liquidDensity * volume * immersed * gravity, 0);
+	if (immersed > 0.0f)
+	{
+		const Vector3D relativeVel = p->getVel() - liquidParticle->getVel();
 
-	p->addForce(force);
+		const float k = liquidDensity * volume * gravity / height;
+		const float criticalDamping = 2.0f * sqrt(p->getMass() * k);
+		const float b = damping * criticalDamping;
+
+
+		p->addForce(Vector3D(0.0f, liquidDensity * volume * immersed * gravity - b * relativeVel.y, 0.0f));
+	}
 }
 
 BuoyancyForceGenerator::~BuoyancyForceGenerator()

@@ -1,13 +1,13 @@
 #pragma once
 
 #include "ForceGenerator.h"
-#include "core.hpp"
+#include <math.h>
 
 class BuoyancyForceGenerator : public ForceGenerator
 {
 public:
-	BuoyancyForceGenerator(float h, float V, float d, Particle* waterLevel)
-		: ForceGenerator({0, 0, 0}), height(h), volume(V), liquidDensity(d), gravity(9.8f), liquidParticle(waterLevel)
+	BuoyancyForceGenerator(float h, float V, float d, float b, Particle* waterLevel)
+		: ForceGenerator({0, 0, 0}), height(h), volume(V), liquidDensity(d), gravity(9.8f), damping(b), liquidParticle(waterLevel)
 	{}
 
 	virtual void updateForce(Particle* particle);
@@ -19,6 +19,7 @@ protected:
 	float volume;
 	float liquidDensity;
 	float gravity;
+	float damping;
 
 	Particle* liquidParticle;
 };
